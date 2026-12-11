@@ -1,0 +1,749 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>{{ meeting.number }} - Minutes Meeting</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #e8e8e8;
+            color: #111;
+            font-family: Arial, sans-serif;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 24px;
+            background: #fff;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .toolbar .identity {
+            flex: 1;
+        }
+
+        .toolbar small {
+            display: block;
+            margin-top: 4px;
+            color: #666;
+        }
+
+        .button {
+            display: inline-block;
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #111;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font: 13px Arial, sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .primary {
+            background: #171717;
+            color: #fff;
+            border-color: #171717;
+        }
+
+        .primary:disabled {
+            opacity: .5;
+            cursor: wait;
+        }
+
+        .scroll {
+            overflow-x: auto;
+            padding: 24px;
+        }
+
+        .sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 10mm;
+            background: #fff;
+            box-shadow: 0 3px 18px #0002;
+        }
+
+        .mom {
+            color: #000;
+            font: 12px/1.35 "Times New Roman",
+                  Times, serif;
+        }
+
+        .mom table {
+            border-collapse: collapse;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .mom td,
+        .mom th {
+            border: 1px solid #000;
+            padding: 2px 4px;
+            vertical-align: top;
+            font-weight: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .mom th {
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .company {
+            font-size: 21px;
+            font-weight: bold !important;
+            vertical-align: middle !important;
+            text-align: center;
+        }
+
+        .logo-cell {
+            vertical-align: middle !important;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .header td {
+            height: 20px;
+        }
+
+        .mom h1 {
+            margin: 0;
+            border: 1px solid #000;
+            border-top: 0;
+            text-align: center;
+            font-size: 24px;
+            padding: 2px;
+        }
+
+        .information {
+            border: 1px solid #000;
+            border-top: 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 47% 53%;
+            padding: 5px 8px;
+            gap: 0;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 62px 14px 1fr;
+            margin-bottom: 2px;
+        }
+
+        .info-row span:last-child {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .lower-grid {
+            display: grid;
+            grid-template-columns: 45% 1fr;
+            gap: 8px;
+            padding: 2px 6px 6px;
+        }
+
+        .attendees th {
+            font-size: 9px;
+            height: 24px;
+        }
+
+        .attendees td {
+            height: 24px;
+            font-size: 11px;
+        }
+
+        .attendees small {
+            font-size: 9px;
+        }
+
+        .agenda {
+            border: 1px solid #000;
+            padding: 3px 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .agenda ol {
+            padding-left: 18px;
+            margin: 2px 0;
+        }
+
+        .actions {
+            margin-top: -1px;
+        }
+
+        .actions th {
+            height: 24px;
+        }
+
+        .actions td {
+            height: 24px;
+        }
+
+        .preline {
+            white-space: pre-wrap;
+        }
+
+        .photo {
+            display: block;
+            width: 100%;
+            max-height: 120px;
+            object-fit: contain;
+            border: 1px solid #000;
+            margin-bottom: 3px;
+        }
+
+        .evidence-item {
+            margin: 0 0 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .evidence-item a {
+            color: #000;
+            text-decoration: underline;
+        }
+
+        .document-footer {
+            margin-top: 8px;
+            text-align: right;
+            font-size: 9px;
+            color: #333;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @media print {
+
+            html, body {
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .scroll {
+                padding: 0;
+                overflow: visible;
+            }
+
+            .sheet {
+                width: 100%;
+                min-height: 0;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+            }
+
+            .mom thead {
+                display: table-header-group;
+            }
+
+            .mom tr {
+                break-inside: avoid;
+            }
+
+            .evidence-item {
+                break-inside: avoid;
+            }
+
+            .mom a {
+                text-decoration: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="toolbar">
+
+        <div class="identity">
+
+            <strong>{{ meeting.number }}</strong>
+
+            <small>
+                Meeting revision {{ meeting.revision }}
+                | Read-only preview
+            </small>
+
+        </div>
+
+        <button
+            type="button"
+            class="button primary"
+            id="print-button"
+            disabled
+        >
+            Print / Save PDF
+        </button>
+
+        <a class="button" href="/minutes">
+            Back to Minutes
+        </a>
+
+    </div>
+
+    <main class="scroll">
+
+        <article class="sheet">
+
+            <div class="mom">
+
+                <table class="header">
+
+                    <colgroup>
+
+                        <col style="width:14%">
+                        <col style="width:62%">
+                        <col style="width:12%">
+                        <col style="width:12%">
+
+                    </colgroup>
+
+                    <tbody>
+
+                        <tr>
+
+                            <td rowspan="3"
+                                class="logo-cell">
+
+                                <img src="/img/mom-logo.png" alt="ACJ" style="height:38px;max-width:100%;object-fit:contain">
+
+                            </td>
+
+                            <td rowspan="3"
+                                class="company">
+
+                                PT. ADHI CHANDRA JAYA
+
+                            </td>
+
+                            <td class="center">
+                                AF-TMJ-024
+                            </td>
+
+                            <td class="center">
+                                Rev : 0
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td colspan="2" class="center">
+                                ISO 9001 : 2015
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td colspan="2" class="center">
+                                Date : 01 March 2018
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+                <h1>MINUTES MEETING</h1>
+
+                <section class="information">
+
+                    <div class="info-grid">
+
+                        <div>
+
+                            <div class="info-row">
+
+                                <span>DATE</span>
+                                <span>:</span>
+
+                                <span>
+                                    {{ meeting.date|date:"j M Y" }}
+
+                                    {% if meeting.start_time %}
+                                    ,
+                                    {{ meeting.start_time|time:"H:i" }}
+                                    {% endif %}
+
+                                    {% if meeting.end_time %}
+                                    - {{ meeting.end_time|time:"H:i" }}
+                                    {% endif %}
+                                </span>
+
+                            </div>
+
+                            <div class="info-row">
+
+                                <span>PLACE</span>
+                                <span>:</span>
+
+                                <span>
+                                    {{ meeting.location }}
+                                </span>
+
+                            </div>
+
+                            <div class="info-row">
+
+                                <span>PLANT</span>
+                                <span>:</span>
+
+                                <span>
+                                    {{ meeting.plant.name|default_if_none:"" }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <div class="info-row">
+
+                                <span>DIVISION</span>
+                                <span>:</span>
+
+                                <span>
+                                    {{ meeting.division.name|default_if_none:"" }}
+                                </span>
+
+                            </div>
+
+                            <div class="info-row">
+
+                                <span>SUBJECT</span>
+                                <span>:</span>
+
+                                <span>
+                                    {{ meeting.subject }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="lower-grid">
+
+                        <table class="attendees">
+
+                            <colgroup>
+
+                                <col style="width:9%">
+                                <col style="width:25%">
+                                <col style="width:16%">
+                                <col style="width:9%">
+                                <col style="width:25%">
+                                <col style="width:16%">
+
+                            </colgroup>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>NO</th>
+                                    <th>NAME</th>
+                                    <th>DIVISION</th>
+                                    <th>NO</th>
+                                    <th>NAME</th>
+                                    <th>DIVISION</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for row in attendee_rows %}
+
+                                <tr>
+
+                                    {% if row.left %}
+
+                                    <td class="center">
+                                        {{ row.left_number }}
+                                    </td>
+
+                                    <td>
+                                        {{ row.left.name }}
+                                    </td>
+
+                                    <td class="center">
+                                        <small>
+                                            {{ row.left.division_name }}
+                                        </small>
+                                    </td>
+
+                                    {% else %}
+
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+
+                                    {% endif %}
+
+
+                                    {% if row.right %}
+
+                                    <td class="center">
+                                        {{ row.right_number }}
+                                    </td>
+
+                                    <td>
+                                        {{ row.right.name }}
+                                    </td>
+
+                                    <td class="center">
+                                        <small>
+                                            {{ row.right.division_name }}
+                                        </small>
+                                    </td>
+
+                                    {% else %}
+
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+
+                                    {% endif %}
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                        <div class="agenda">
+
+                            <div>AGENDA :</div>
+
+                            <ol>
+
+                                {% for item in agenda %}
+
+                                <li>{{ item.topic }}</li>
+
+                                {% endfor %}
+
+                            </ol>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <table class="actions">
+
+                    <colgroup>
+
+                        <col style="width:4%">
+                        <col style="width:25%">
+                        <col style="width:22%">
+                        <col style="width:11%">
+                        <col style="width:9%">
+                        <col style="width:21%">
+                        <col style="width:8%">
+
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>NO</th>
+                            <th>DISCUSSION</th>
+                            <th>SOLUTION</th>
+                            <th>DUE DATE</th>
+                            <th>PIC</th>
+                            <th>EVIDENCE</th>
+                            <th>STATUS</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for action in actions %}
+
+                        <tr>
+
+                            <td class="center">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td class="preline">
+                                {{ action.discussion }}
+                            </td>
+
+                            <td class="preline">
+                                {{ action.solution }}
+                            </td>
+
+                            <td>
+                                {{ action.due_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                {% for person in action.assignments.all %}
+
+                                <div>{{ person.name }}</div>
+
+                                {% endfor %}
+
+                            </td>
+
+                            <td>
+
+                                {% for item in action.evidence.all %}
+
+                                <div class="evidence-item">
+
+                                    {% if item.evidence_type == "photo" %}
+
+                                    <img
+                                        class="photo"
+                                        src="{% url 'evidence-thumbnail' item.id %}"
+                                        alt="{{ item.original_name }}"
+                                    >
+
+                                    {% endif %}
+
+                                    {% if item.file %}
+
+                                    <a href="{% url 'evidence-download' item.id %}">
+
+                                        {{ item.original_name }}
+
+                                    </a>
+
+                                    {% endif %}
+
+                                    {% if item.note %}
+
+                                    <div class="preline">
+                                        {{ item.note }}
+                                    </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                                {% endfor %}
+
+                            </td>
+
+                            <td>
+                                {{ action.get_status_display }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                        {% for row in blank_rows %}
+
+                        <tr>
+
+                            <td>&nbsp;</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div class="document-footer">
+
+                    {{ meeting.number }}
+                    | Meeting revision {{ meeting.revision }}
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </main>
+
+    <script nonce="{{ nonce }}">
+
+        const printButton =
+            document.getElementById('print-button');
+
+        printButton.addEventListener(
+            'click',
+            () => window.print()
+        );
+
+        function enablePrint() {
+            printButton.disabled = false;
+        }
+
+        if (document.readyState === 'complete') {
+            enablePrint();
+        } else {
+            window.addEventListener(
+                'load',
+                enablePrint,
+                { once: true }
+            );
+        }
+
+    </script>
+
+</body>
+</html>

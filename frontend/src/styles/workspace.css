@@ -1,0 +1,41 @@
+.cat-workspace {
+    min-height: 100vh;
+    background: var(--cat-background);
+  }
+  
+  .cat-workspace .mantine-AppShell-header {
+    background: var(--cat-surface);
+    border-color: var(--cat-border);
+  }
+  
+  .cat-workspace .mantine-AppShell-navbar {
+    background: var(--cat-sidebar);
+    border-color: var(--cat-border);
+  }
+  
+  .cat-sidebar {
+    overflow-y: auto;
+  }
+  
+  .cat-nav-link {
+    border-radius: 6px;
+    min-height: 38px;
+    color: var(--cat-text);
+    transition: background-color 120ms ease;
+  }
+  
+  .cat-nav-link:hover {
+    background: var(--cat-border);
+  }
+  
+  .cat-nav-link[data-active] {
+    background: var(--cat-border);
+    color: var(--cat-text);
+    font-weight: 600;
+  }
+  
+  .cat-workspace .mantine-Paper-root {
+    background: var(--cat-surface);
+    border-color: var(--cat-border);
+  }
+  

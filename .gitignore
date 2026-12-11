@@ -1,0 +1,22 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Database
+db.sqlite3
+
+# macOS
+.DS_Store
+
+# Frontend
+node_modules/
+dist/
+
+# Media
+media/
+backups/

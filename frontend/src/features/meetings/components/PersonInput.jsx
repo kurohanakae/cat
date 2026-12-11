@@ -1,0 +1,8 @@
+import {useState} from 'react'
+import {Box,Loader,Popover,Stack,Text,TextInput,UnstyledButton} from '@mantine/core'
+import {useDebouncedValue} from '@mantine/hooks'
+import {usePeople} from '../../people/hooks/usePeople'
+export default function PersonInput({value,personId,onChange,onSelect,label='Name',disabled=false}){
+ const [opened,setOpened]=useState(false),[search]=useDebouncedValue(value||'',250),q=usePeople(search),show=opened&&!disabled&&!personId&&(value||'').trim().length>=2
+ return <Box><Popover opened={show} position="bottom-start" width={260} withinPortal shadow="sm" onChange={setOpened}><Popover.Target><TextInput label={label||undefined} aria-label={label||'Person name'} placeholder="Name" value={value} maxLength={100} disabled={disabled} onFocus={()=>setOpened(true)} onBlur={()=>setOpened(false)} onChange={e=>{onChange(e.currentTarget.value);setOpened(true)}} rightSection={q.isFetching&&show?<Loader size="xs"/>:null}/></Popover.Target><Popover.Dropdown p={5}><Stack gap={2}>{q.isFetching?<Text p="xs" size="xs">Searching…</Text>:q.isError?<Text size="xs" p="xs" c="red">Unable to search people.</Text>:(q.data?.results||[]).slice(0,8).map(p=><UnstyledButton key={p.id} className="k-person-option" onMouseDown={e=>e.preventDefault()} onClick={()=>{onSelect(p);setOpened(false)}}><Text size="sm">{p.name}</Text><Text size="xs" c="dimmed">{p.division_name||p.organization_name||p.email||'People directory'}</Text></UnstyledButton>)}<Text p="xs" size="xs" c="dimmed">Keep typing to enter a new person.</Text></Stack></Popover.Dropdown></Popover>{personId&&<Text size="xs" c="dimmed" mt={3}>Linked person</Text>}</Box>
+}

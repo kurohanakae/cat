@@ -1,0 +1,21 @@
+import {useState} from 'react'
+import {ActionIcon,Button,Drawer,Group,Menu,Text,useMantineColorScheme,useComputedColorScheme} from '@mantine/core'
+import {NotebookPen,LayoutDashboard,FileText,BarChart3,Network,Sparkles,Settings,Search,Bell,Plus,Menu as MenuIcon,Sun,Moon,LogOut,Monitor} from 'lucide-react'
+import {Link,NavLink,Outlet,useLocation,useSearchParams} from 'react-router-dom'
+import {useAuth} from '../core/auth/useAuth'
+import SidebarFilters from '../components/workspace/SidebarFilters'
+import '../styles/enterprise.css'
+const navigation=[['Dashboard','/',LayoutDashboard],['Minutes','/minutes',FileText],['Analytics','/analytics',BarChart3],['Graph','/graph',Network],['Ask AI','/ai',Sparkles,true]]
+export default function WorkspaceLayout(){
+ const {user,device,isAdmin,logout}=useAuth(), [mobile,setMobile]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const {setColorScheme}=useMantineColorScheme(),scheme=useComputedColorScheme('light',{getInitialValueInEffect:true})
+ const {pathname}=useLocation(),[params]=useSearchParams()
+ const filters=new URLSearchParams();for(const k of ['division','plant','pic'])if(params.get(k))filters.set(k,params.get(k))
+ const dest=p=>({pathname:p,search:filters.toString()})
+ const current=pathname==='/'?'Dashboard':pathname.startsWith('/minutes')?'Minutes':pathname.startsWith('/settings')?'Settings':navigation.find(n=>n[1]===pathname)?.[0]||(pathname==='/search'?'Search':'Notifications')
+ const nav=(label,path,Icon)=><NavLink key={path} end={path==='/'} to={dest(path)} onClick={()=>setMobile(false)} className={({isActive})=>`cat-nav-item${isActive?' active':''}`}><Icon size={18} strokeWidth={1.8}/>{label}</NavLink>
+ async function signOut(){setBusy(true);setError('');try{await logout()}catch{setError('Sign out failed. Please retry.')}finally{setBusy(false)}}
+ const sidebar=<div className="cat-rail-content"><Link to={dest('/')} className="cat-brand" onClick={()=>setMobile(false)}><span className="cat-brand-mark"><NotebookPen size={22}/></span><strong>Kafka</strong></Link><Button component={Link} to={dest('/minutes/new')} variant="default" className="cat-create" fullWidth leftSection={<Plus size={18}/>} onClick={()=>setMobile(false)}>New MoM</Button><nav aria-label="Workspace">{navigation.filter(n=>!n[3]||isAdmin).map(n=>nav(...n))}</nav><div className="cat-filter-area"><SidebarFilters/></div><div className="cat-rail-footer">{nav('Settings','/settings',Settings)}<div className="cat-device"><Monitor size={16}/><div><Text size="xs" fw={500} style={{overflowWrap:'anywhere'}}>{device?.name||'Current device'}</Text><Text size="xs" c="dimmed">{user?.username} · {isAdmin?'Admin':'User'}</Text></div></div><button className="cat-nav-item" disabled={busy} onClick={signOut}><LogOut size={17}/>Sign out</button></div></div>
+ return <div className="cat-enterprise"><aside className="cat-rail">{sidebar}</aside><Drawer opened={mobile} onClose={()=>setMobile(false)} title="Kafka" size={280} classNames={{content:'cat-mobile-drawer'}}>{sidebar}</Drawer><div className="cat-main"><header className="cat-topbar"><Group gap="sm" wrap="nowrap"><ActionIcon className="cat-mobile-toggle" variant="subtle" aria-label="Open sidebar" onClick={()=>setMobile(true)}><MenuIcon size={21}/></ActionIcon><span className="cat-crumb"><Link to={dest('/')}>Kafka</Link><span> / </span><strong>{current}</strong></span></Group><Group gap={4} wrap="nowrap"><ActionIcon component={Link} to={dest('/search')} variant="subtle" size="lg" aria-label="Search"><Search size={19}/></ActionIcon><ActionIcon component={Link} to={dest('/notifications')} variant="subtle" size="lg" aria-label="Notifications"><Bell size={19}/></ActionIcon><Menu position="bottom-end"><Menu.Target><ActionIcon variant="subtle" size="lg" aria-label="Appearance">{scheme==='dark'?<Moon size={19}/>:<Sun size={19}/>}</ActionIcon></Menu.Target><Menu.Dropdown>{['light','dark','auto'].map(s=><Menu.Item key={s} onClick={()=>setColorScheme(s)}>{s==='auto'?'System':s[0].toUpperCase()+s.slice(1)}</Menu.Item>)}</Menu.Dropdown></Menu></Group></header>{error&&<div role="alert" className="cat-logout-error">{error}</div>}<main className="cat-content" id="main"><Outlet/></main></div></div>
+}
+export {WorkspaceLayout}
